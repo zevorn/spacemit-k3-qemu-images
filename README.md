@@ -43,6 +43,20 @@ Each release contains:
 Exact source commits, toolchain hashes, and the build environment are recorded
 in [SOURCES.md](SOURCES.md).
 
+## Published release
+
+The artifacts for the U-Boot and SD boot path are published in the
+[`sdk-v1.0.2-qemu2` release](https://github.com/zevorn/spacemit-k3-qemu-images/releases/tag/sdk-v1.0.2-qemu2).
+Download all release assets and verify them against the published manifest
+before use:
+
+```sh
+gh release download sdk-v1.0.2-qemu2 \
+    --repo zevorn/spacemit-k3-qemu-images \
+    --dir k3-qemu2
+(cd k3-qemu2 && sha256sum -c SHA256SUMS)
+```
+
 ## Rebuild
 
 Docker with `linux/amd64` support is required because the official SpacemiT
