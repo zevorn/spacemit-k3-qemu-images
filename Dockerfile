@@ -13,16 +13,24 @@ RUN apt-get update \
         ca-certificates \
         cpio \
         device-tree-compiler \
+        dosfstools \
+        faketime \
         file \
         flex \
+        gdisk \
         git \
         libelf-dev \
         libncurses-dev \
         libssl-dev \
+        mtools \
         python3 \
+        python3-pyelftools \
+        python3-setuptools \
         rsync \
+        swig \
         unzip \
         wget \
+        xz-utils \
     && wget -q "${TOOLCHAIN_URL}" -O /tmp/toolchain.tar.xz \
     && echo "${TOOLCHAIN_SHA256}  /tmp/toolchain.tar.xz" | sha256sum -c - \
     && mkdir -p /opt/spacemit-toolchain \

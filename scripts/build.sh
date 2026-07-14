@@ -3,7 +3,7 @@ set -eu
 
 root_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 dist_dir="${1:-${root_dir}/dist}"
-image="spacemit-k3-qemu-builder:v1.0.2"
+image="spacemit-k3-qemu-builder:v1.0.2-qemu2"
 volume="spacemit-k3-qemu-build-$$"
 jobs="${JOBS:-1}"
 
