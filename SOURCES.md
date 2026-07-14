@@ -16,9 +16,8 @@ used as reproducibility locks.
 | Manifest | `spacemit-com/manifests` | `6d767b42fdbd759dc9511b8a13523c3de42aaa5a` |
 
 The table records the commits peeled from the SDK's annotated v1.0.2 tags.
-Only Linux, OpenSBI, and Buildroot are compiled for the release. The U-Boot
-commit is recorded as part of the SDK lock, but U-Boot is not needed by the
-direct OpenSBI-to-Linux QEMU boot path.
+Linux, OpenSBI, U-Boot, and Buildroot are compiled for the release. The same
+Linux and initramfs artifacts are used by the direct and U-Boot boot paths.
 
 OpenSBI is built as `PLATFORM=generic` with
 `configs/opensbi-qemu_defconfig`. The SDK's K3 defconfig emits X100-private
@@ -29,6 +28,38 @@ break or hang the generic build. The patch is stored under
 `patches/opensbi/` and is applied after the pinned source commit is verified.
 Its SHA-256 is
 `caec6f00ab5b95dd020088aaf7dec7e4b77d44aaa97c33297e23c89a1b6b9dc0`.
+
+U-Boot is built from `k3_defconfig` as `u-boot.bin`, with `CONFIG_SYSCON=y`
+and `CONFIG_RESET_SYSCON=y` enabled for the QEMU device tree. Two patches are
+stored under `patches/uboot/`:
+
+- The K3 SDHCI driver normally asks its input clock provider to change rate.
+  QEMU describes the 52 MHz input with fixed clocks, whose `set_rate`
+  operation returns `-ENOSYS`, so the first patch accepts that result while
+  retaining all other clock errors. Its SHA-256 is
+  `3c5defc321fe4f8c94e653f2bf231869be70aeeb5c9788094df5d7cf7a924f27`.
+- The generic SDHCI command loop used by this vendor release checks its timer
+  before accepting completion bits returned by the final status read. The
+  second patch only reports a timeout while required completion bits are
+  still absent. Its SHA-256 is
+  `8064e93e18621f956bf0f3f81c5562611500bca93ccc237ca1278c298a4160a3`.
+
+## SD image layout
+
+`k3-qemu-sd.raw.xz` expands to a 128 MiB raw disk with a deterministic GPT:
+
+| Item | Value |
+| --- | --- |
+| Disk GUID | `4b335344-0000-4000-8000-000000000001` |
+| Partition | `bootfs`, sectors 2048 through 260095 |
+| Partition GUID | `4b335344-0001-4000-8000-000000000001` |
+| File system | FAT32, label `K3BOOT`, volume ID `4b335144` |
+
+The boot partition contains `Image`, `k3-pico-itx-qemu-linux-sd.dtb`,
+`k3-qemu-initramfs.cpio.gz`, and `env_k3.txt`. GPT identifiers, FAT metadata,
+file ordering, timestamps, and XZ settings are fixed by the build recipe. The
+QEMU command uses `snapshot=on`, so a functional-test run never modifies the
+published image.
 
 ## Toolchain and container
 
@@ -44,7 +75,8 @@ The Linux build uses a fixed timestamp derived from the pinned Linux commit:
 `KBUILD_BUILD_HOST=k3-sdk-v1.0.2`. It starts from `k3_defconfig` and clears
 `CONFIG_INITRAMFS_SOURCE`; the SDK's bundled hardware rootfs is not part of
 the QEMU `Image`, because the release supplies a separate functional-test
-initramfs.
+initramfs. OpenSBI, U-Boot, and the vendor Buildroot snapshot are built
+serially so their output does not depend on make scheduling.
 
 ## Release archive used as an oracle
 
